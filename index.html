@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>哈基米相似度测试</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <div class="topbar-inner" role="tablist" aria-label="页面导航">
+          <button class="nav-btn is-active" id="navStage" type="button" data-view="stage" role="tab" aria-selected="true" aria-controls="stagePage" aria-disabled="false" tabindex="0">检测</button>
+          <button class="nav-btn" id="navSettlement" type="button" data-view="settlement" role="tab" aria-selected="false" aria-controls="settlementPage" aria-disabled="true" tabindex="-1" disabled>结算</button>
+          <button class="nav-btn" id="navRanking" type="button" data-view="ranking" role="tab" aria-selected="false" aria-controls="rankingPage" aria-disabled="false" tabindex="-1">排行榜</button>
+          <button class="nav-btn" id="navAchievements" type="button" data-view="achievements" role="tab" aria-selected="false" aria-controls="achievementsPage" aria-disabled="true" tabindex="-1" disabled>成就</button>
+          <button class="nav-btn" id="navProfile" type="button" data-view="profile" role="tab" aria-selected="false" aria-controls="profilePage" aria-disabled="true" tabindex="-1" disabled>我的档案</button>
+        </div>
+      </header>
+
+      <section class="stage" id="stagePage" role="tabpanel" aria-labelledby="navStage page-title">
+        <div class="intro">
+          <img class="mascot" src="./%E5%9F%BA%E7%B1%B3%E7%B4%A0%E6%9D%90/%E9%AB%98%E6%B8%85%E5%9F%BA%E7%B1%B3.png" alt="哈基米猫咪" />
+          <div>
+            <p class="eyebrow">Hachimi Voice Check</p>
+            <h1 id="page-title">测测你的哈基米浓度</h1>
+            <p class="lead">录一段声音，或者上传音频，看看它离“哈基米宇宙”还有多远。</p>
+          </div>
+        </div>
+
+        <div class="workspace">
+          <section class="panel recorder" aria-labelledby="record-title">
+            <div class="panel-head">
+              <div>
+                <p class="step">01</p>
+                <h2 id="record-title">录音或上传</h2>
+              </div>
+              <span class="status" id="statusText">准备就绪</span>
+            </div>
+
+            <div class="meter" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+
+            <p class="timer" id="timerText">00:00</p>
+
+            <div class="actions">
+              <button class="primary" id="recordButton" type="button">开始录音</button>
+              <button class="secondary" id="resetButton" type="button" disabled>重新开始</button>
+            </div>
+
+            <div class="sample-player" aria-label="哈基米示例音频">
+              <div>
+                <p class="sample-title">先听示例</p>
+                <p class="sample-copy">模仿这段哈气，再提交检测。</p>
+              </div>
+              <audio controls preload="metadata" src="./基米素材/haqi.mp3"></audio>
+            </div>
+
+            <label class="upload">
+              <span>上传音频文件</span>
+              <input id="fileInput" type="file" accept="audio/*" />
+            </label>
+
+            <audio id="audioPreview" controls hidden></audio>
+          </section>
+
+          <section class="panel result" aria-labelledby="result-title">
+            <div class="panel-head">
+              <div>
+                <p class="step">02</p>
+                <h2 id="result-title">检测结果</h2>
+              </div>
+              <span class="mode" id="modeText">等待检测</span>
+            </div>
+
+            <div class="score-wrap">
+              <svg class="score-ring" viewBox="0 0 120 120" role="img" aria-label="相似度分数">
+                <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+                <circle class="ring-value" id="scoreRing" cx="60" cy="60" r="52"></circle>
+              </svg>
+              <div class="score-copy">
+                <p id="scoreText">--</p>
+                <span>相似度</span>
+              </div>
+            </div>
+
+            <h3 id="gradeText">等待一声哈基米</h3>
+            <p class="comment" id="commentText">录音完成后点击检测，结果会在这里冒出来。</p>
+
+            <button class="primary full" id="checkButton" type="button" disabled>检测哈基米浓度</button>
+          </section>
+        </div>
+
+        <section class="panel reference" id="referencePanel" aria-labelledby="reference-title">
+          <div class="panel-head">
+            <div>
+              <p class="step">03</p>
+              <h2 id="reference-title">参考音频库</h2>
+            </div>
+            <div class="panel-head-actions">
+              <span class="mode" id="referenceStatus">未加载</span>
+              <button class="text-button" id="referenceCollapseButton" type="button" aria-expanded="true" aria-controls="referenceBody">收起</button>
+            </div>
+          </div>
+
+          <div class="reference-body" id="referenceBody">
+            <div class="reference-actions" aria-label="参考音频筛选">
+              <label class="select">
+                <span>人格</span>
+                <select id="referencePersonality"></select>
+              </label>
+              <label class="select">
+                <span>难度</span>
+                <select id="referenceDifficulty"></select>
+              </label>
+              <button class="secondary" id="referenceRecommendedButton" type="button" aria-pressed="false">只看推荐</button>
+            </div>
+
+            <ol class="rank-list" id="referenceList">
+              <li class="empty">加载中...</li>
+            </ol>
+          </div>
+        </section>
+      </section>
+
+      <section class="settlement" id="settlementPage" role="tabpanel" aria-labelledby="navSettlement settlement-title" hidden>
+        <div class="settlement-visual">
+          <img class="settlement-cat" src="./%E5%9F%BA%E7%B1%B3%E7%B4%A0%E6%9D%90/%E9%AB%98%E6%B8%85%E5%9F%BA%E7%B1%B3.png" alt="哈基米结算猫咪" />
+          <div class="settlement-badge" id="settlementBadge">哈基米认证</div>
+        </div>
+
+        <div class="settlement-copy">
+          <p class="eyebrow">Hachimi Result</p>
+          <h1 id="settlement-title">你的哈基米结算单</h1>
+          <p class="lead" id="settlementLead">检测完成，哈基米评委团已经给出结果。</p>
+        </div>
+
+        <div class="settlement-audio" aria-label="哈基米结算音乐">
+          <p>结算 BGM</p>
+          <audio
+            id="settlementAudio"
+            controls
+            preload="metadata"
+            src="./%E5%9F%BA%E7%B1%B3%E7%B4%A0%E6%9D%90/%E5%93%88%E9%9B%AA%E5%A4%A7%E5%B8%BD%E9%99%A9%20-%201.%E5%93%88%E9%9B%AA%E5%A4%A7%E5%B8%BD%E9%99%A9(Av112966179686939%2CP1).mp3"
+          ></audio>
+        </div>
+
+        <div class="settlement-card" aria-label="检测结算结果">
+          <div class="settlement-score">
+            <span id="finalScore">--%</span>
+            <small>相似度</small>
+          </div>
+
+          <div class="settlement-rank">
+            <p>称号</p>
+            <h2 id="finalGrade">等待揭晓</h2>
+          </div>
+
+          <div class="his-box" id="hisBox" hidden>
+            <div class="his-head">
+              <p>HIS 等级</p>
+              <div class="his-meta">
+                <span class="his-tag" id="hisTag">--</span>
+                <span class="his-value" id="hisValue">HIS --</span>
+              </div>
+            </div>
+            <p class="his-desc" id="hisDesc">--</p>
+            <p class="his-hint" id="hisHint">--</p>
+          </div>
+
+          <p class="settlement-comment" id="finalComment">录音完成后，哈基米宇宙会给你一个答案。</p>
+
+          <div class="reason-box" id="personalityBox" aria-labelledby="personality-title" hidden>
+            <p id="personality-title">人格卡片</p>
+            <p>
+              <strong id="personalityCode">--</strong>
+              <span id="personalityName">--</span>
+            </p>
+            <p>称号：<span id="personalityTitleText">--</span></p>
+            <p>匹配度：<span id="personalityMatchText">--</span>%</p>
+            <p id="personalityFunCopy" style="white-space: pre-line"></p>
+          </div>
+
+          <div class="dimension-box" id="dimensionBox" aria-labelledby="dimension-title" hidden>
+            <div class="dimension-head">
+              <p id="dimension-title">维度匹配</p>
+              <span class="dimension-total" id="dimensionTotal">--%</span>
+            </div>
+            <div class="dimension-chips" id="dimensionBars"></div>
+          </div>
+
+          <div class="dimension-box" id="templateCompareBox" aria-labelledby="templateCompareTitle" hidden>
+            <div class="dimension-head">
+              <p id="templateCompareTitle">模板对比</p>
+              <span class="dimension-total" id="templateCompareTotal">--/140</span>
+              <button class="text-button" id="templateCompareShareButton" type="button">分享</button>
+            </div>
+            <p class="template-compare-meta" id="templateCompareMeta"></p>
+            <div class="dimension-bars" id="templateCompareBars"></div>
+          </div>
+
+          <div class="dimension-box" id="challengeCompareBox" aria-labelledby="challengeCompareTitle" hidden>
+            <div class="dimension-head">
+              <p id="challengeCompareTitle">好友PK</p>
+              <span class="dimension-total" id="challengeCompareTotal">--/100</span>
+              <button class="text-button" id="challengeCompareShareButton" type="button">分享</button>
+            </div>
+            <p class="template-compare-meta" id="challengeCompareMeta"></p>
+            <div class="dimension-bars" id="challengeCompareBars"></div>
+          </div>
+
+          <div class="reason-box" aria-labelledby="reason-title">
+            <p id="reason-title">评分理由</p>
+            <ul id="reasonList">
+              <li>等待检测完成。</li>
+            </ul>
+          </div>
+
+          <div class="history-box" aria-labelledby="history-title">
+            <div class="history-head">
+              <p id="history-title">本机排行榜</p>
+              <button class="text-button" id="clearHistoryButton" type="button">清空</button>
+            </div>
+            <ol id="historyList">
+              <li>还没有记录，先来一声哈基米。</li>
+            </ol>
+          </div>
+
+          <div class="share-box">
+            <p id="shareText">我刚测了哈基米浓度，结果正在生成。</p>
+            <img id="shareImage" alt="哈基米分享图预览" hidden />
+            <canvas id="shareCanvas" width="750" height="1334" hidden></canvas>
+            <div class="share-platforms" aria-label="分享渠道">
+              <button class="secondary" id="saveShareButton" type="button" disabled>保存分享图</button>
+              <button class="secondary" id="wechatShareButton" type="button" disabled>微信</button>
+              <button class="secondary" id="qqShareButton" type="button" disabled>QQ</button>
+              <button class="secondary" id="douyinShareButton" type="button" disabled>抖音</button>
+            </div>
+          </div>
+
+          <div class="settlement-actions">
+            <button class="primary" id="shareButton" type="button">分享结果</button>
+            <button class="secondary" id="challengeCreateButton" type="button">发起好友PK</button>
+            <button class="secondary" id="againButton" type="button">再测一次</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="rankingPage" role="tabpanel" aria-labelledby="navRanking ranking-title" hidden>
+        <div class="page-card">
+          <div class="page-head">
+            <div>
+              <p class="eyebrow">Local Ranking</p>
+              <h1 id="ranking-title">本地排行榜</h1>
+            </div>
+            <div class="page-actions">
+              <button class="secondary" id="rankingClearButton" type="button">清除本地数据</button>
+              <button class="secondary" id="rankingShareButton" type="button">分享</button>
+            </div>
+          </div>
+          <div class="subtab-bar" role="tablist" aria-label="排行榜子视图">
+            <button class="subtab is-active" id="rankingSubtabBoard" type="button" data-subtab="board" role="tab" aria-selected="true">记录榜</button>
+            <button class="subtab" id="rankingSubtabRanked" type="button" data-subtab="ranked" role="tab" aria-selected="false">排位赛</button>
+            <button class="subtab" id="rankingSubtabPk" type="button" data-subtab="pk" role="tab" aria-selected="false">PK战绩</button>
+          </div>
+
+          <div id="rankingBoardView">
+            <div class="ranking-controls">
+              <label class="select">
+                <span>视图</span>
+                <select id="rankingMode">
+                  <option value="total">总榜（按 HIS）</option>
+                  <option value="level">分榜（按等级）</option>
+                  <option value="personality">分榜（按人格）</option>
+                </select>
+              </label>
+            </div>
+            <p class="lead" id="rankingHint">总榜按 HIS 排序；分榜为最小可用展示，不足时会回退到总榜。</p>
+            <ol class="rank-list" id="rankingList">
+              <li class="empty">还没有记录，先测一次再来看看。</li>
+            </ol>
+          </div>
+
+          <div id="rankingRankedView" hidden>
+            <div class="ranked-head">
+              <div>
+                <p class="eyebrow" id="rankedSeasonMeta">30天赛季</p>
+                <h2 class="ranked-title" id="rankedSeasonTitle">排位赛</h2>
+              </div>
+              <div class="page-actions">
+                <button class="secondary" id="rankedShareButton" type="button">分享排位</button>
+              </div>
+            </div>
+
+            <div class="ranked-kpis">
+              <div class="info-card">
+                <p class="info-title">当前段位</p>
+                <p class="info-main" id="rankedTier">--</p>
+                <p class="info-sub" id="rankedPoints">积分 --</p>
+              </div>
+              <div class="info-card">
+                <p class="info-title">保护盾</p>
+                <p class="info-main" id="rankedShield">--</p>
+                <p class="info-sub" id="rankedFirstWin">今日首胜：--</p>
+              </div>
+              <div class="info-card">
+                <p class="info-title">连胜</p>
+                <p class="info-main" id="rankedStreak">--</p>
+                <p class="info-sub">连胜越高，加分越多。</p>
+              </div>
+            </div>
+
+            <div class="ranked-panel">
+              <p class="info-title">段位表</p>
+              <div class="ranked-tiers" id="rankedTierList"></div>
+            </div>
+
+            <div class="ranked-panel">
+              <p class="info-title">积分规则</p>
+              <ul class="ranked-rules" id="rankedRules">
+                <li>赛季：30 天一个赛季，主题循环 S1-S12；赛季切换后积分与战绩重新计算（本机）。</li>
+                <li>基础分：HIS × 10。</li>
+                <li>胜负加分：按五维比分（5:0…0:5）结算；平局固定 +5；包含“惜败 -5”等档位。</li>
+                <li>每日首胜：当日首次“胜利”额外 +10。</li>
+                <li>连胜加成：连胜达到 3 / 5 / 10 触发额外加分。</li>
+                <li>积分保护：青铜/白银不降段；其它段位赛季内有 2 次保护盾（掉段时抵扣失败不扣分）。</li>
+              </ul>
+            </div>
+
+            <div class="ranked-panel">
+              <p class="info-title">最近战绩</p>
+              <ol class="mini-list" id="rankedMatchList"></ol>
+            </div>
+          </div>
+
+          <div id="rankingPkView" hidden>
+            <div class="ranked-head">
+              <div>
+                <p class="eyebrow">PK Record</p>
+                <h2 class="ranked-title">PK战绩</h2>
+              </div>
+              <div class="page-actions">
+                <button class="secondary" id="pkShareButton" type="button">分享战绩</button>
+              </div>
+            </div>
+            <p class="lead" id="pkHint">收到挑战并完成检测后，会自动记录一条 PK 结果（本机）。</p>
+            <ol class="rank-list" id="pkList">
+              <li class="empty">还没有 PK 记录。</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="achievementsPage" role="tabpanel" aria-labelledby="navAchievements achievements-title" hidden>
+        <div class="page-card">
+          <div class="page-head">
+            <div>
+              <p class="eyebrow">Achievements</p>
+              <h1 id="achievements-title">成就</h1>
+            </div>
+            <div class="page-actions">
+              <button class="secondary" id="achievementsShareButton" type="button">分享</button>
+              <button class="secondary" id="achievementsResetSeenButton" type="button">清除弹窗已读</button>
+            </div>
+          </div>
+          <p class="lead">成就基于单次结果 + 本机历史统计解锁，数据保存在本地浏览器。</p>
+          <div class="achievements-grid" id="achievementsGrid"></div>
+        </div>
+      </section>
+
+      <section class="page" id="profilePage" role="tabpanel" aria-labelledby="navProfile profile-title" hidden>
+        <div class="page-card">
+          <div class="page-head">
+            <div>
+              <p class="eyebrow">My Archive</p>
+              <h1 id="profile-title">我的档案</h1>
+            </div>
+            <button class="secondary" id="profileClearButton" type="button">清除本地数据</button>
+          </div>
+
+          <div class="profile-grid">
+            <div class="info-card">
+              <p class="info-title">统计</p>
+              <div class="info-kv">
+                <div><span>次数</span><strong id="profileTotal">0</strong></div>
+                <div><span>最佳 HIS</span><strong id="profileBestHis">--</strong></div>
+                <div><span>最佳相似度</span><strong id="profileBestSimilarity">--</strong></div>
+              </div>
+            </div>
+
+            <div class="info-card">
+              <p class="info-title">最近一次</p>
+              <p class="info-main" id="profileLatest">还没有记录。</p>
+              <p class="info-sub" id="profileLatestSub"></p>
+            </div>
+
+            <div class="info-card">
+              <p class="info-title">人格收集</p>
+              <p class="info-sub">按本机历史统计；仅展示已出现的人格。</p>
+              <div class="chips" id="profilePersonaChips"></div>
+            </div>
+
+            <div class="info-card">
+              <p class="info-title">最近记录</p>
+              <ol class="mini-list" id="profileRecentList"></ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="modal" id="achievementModal" hidden aria-hidden="true">
+        <div class="modal-card" role="dialog" aria-labelledby="achievementModalTitle" aria-modal="true">
+          <div class="modal-head">
+            <h2 id="achievementModalTitle">成就解锁</h2>
+            <button class="text-button" id="achievementModalClose" type="button">关闭</button>
+          </div>
+          <div class="modal-body">
+            <ul class="modal-list" id="achievementModalList"></ul>
+          </div>
+          <div class="modal-actions">
+            <button class="primary full" id="achievementModalOk" type="button">我知道了</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal" id="confirmModal" hidden aria-hidden="true">
+        <div class="modal-card" role="dialog" aria-labelledby="confirmModalTitle" aria-modal="true">
+          <div class="modal-head">
+            <h2 id="confirmModalTitle">确认清除数据</h2>
+            <button class="text-button" id="confirmModalClose" type="button">取消</button>
+          </div>
+          <div class="modal-body">
+            <p class="modal-copy" id="confirmModalCopy">这会清除本机历史、成就解锁与档案统计，且不可恢复。</p>
+          </div>
+          <div class="modal-actions two">
+            <button class="secondary" id="confirmModalCancel" type="button">不清除</button>
+            <button class="primary" id="confirmModalConfirm" type="button">确认清除</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal" id="shareModal" hidden aria-hidden="true">
+        <div class="modal-card share-modal-card" role="dialog" aria-labelledby="shareModalTitle" aria-modal="true">
+          <div class="modal-head">
+            <h2 id="shareModalTitle">分享</h2>
+            <button class="text-button" id="shareModalClose" type="button">关闭</button>
+          </div>
+          <div class="modal-body">
+            <div class="share-type-bar" role="tablist" aria-label="分享内容">
+              <button class="subtab is-active" id="shareTypePersonality" type="button" data-share-type="personality" role="tab" aria-selected="true">人格</button>
+              <button class="subtab" id="shareTypeTemplate" type="button" data-share-type="template" role="tab" aria-selected="false">模板对比</button>
+              <button class="subtab" id="shareTypeChallenge" type="button" data-share-type="challenge" role="tab" aria-selected="false">PK挑战</button>
+              <button class="subtab" id="shareTypePk" type="button" data-share-type="pk" role="tab" aria-selected="false">PK战绩</button>
+              <button class="subtab" id="shareTypeRanked" type="button" data-share-type="ranked" role="tab" aria-selected="false">排位</button>
+              <button class="subtab" id="shareTypeAchievements" type="button" data-share-type="achievements" role="tab" aria-selected="false">成就</button>
+            </div>
+
+            <p class="share-modal-copy" id="shareModalCopy"></p>
+
+            <div class="share-modal-preview">
+              <img id="shareModalImage" alt="分享海报预览" hidden />
+              <canvas id="shareModalCanvas" width="750" height="1334" hidden></canvas>
+            </div>
+
+            <div class="share-modal-qr">
+              <div class="qr-box">
+                <canvas id="shareModalQr" width="240" height="240"></canvas>
+              </div>
+              <p class="info-sub" id="shareModalQrHint">二维码仅在本地生成，不请求外网。</p>
+            </div>
+
+            <div class="share-modal-actions">
+              <button class="secondary" id="shareModalCopyButton" type="button">复制文案</button>
+              <button class="secondary" id="shareModalCopyLinkButton" type="button">复制链接</button>
+              <button class="secondary" id="shareModalSavePosterButton" type="button">保存海报</button>
+              <button class="primary" id="shareModalUniversalButton" type="button">通用分享</button>
+              <button class="secondary" id="shareModalWechatButton" type="button">微信</button>
+              <button class="secondary" id="shareModalQqButton" type="button">QQ</button>
+              <button class="secondary" id="shareModalDouyinButton" type="button">抖音</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast-host" id="toastHost" aria-live="polite" aria-relevant="additions" aria-atomic="false"></div>
+    </main>
+
+    <script src="./ranked_logic.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
